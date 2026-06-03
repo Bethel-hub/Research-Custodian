@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUSTODIAN Research — Lab Pipeline</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1a2e4a;--navy-light:#2a4166;--accent:#3a7bd5;--accent-light:#e8f0fb;
+  --green:#2e9e6b;--green-light:#e6f5ef;--green-border:#7dcc9e;
+  --red:#d94040;--red-light:#fdeaea;
+  --gray-bg:#f5f6f8;--gray-card:#e0e0e0;--gray-border:#d1d5db;
+  --text:#1a1a1a;--text-secondary:#555;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:var(--text);font-size:14px;}
+.page{display:none;min-height:100vh;flex-direction:column;}
+.page.active{display:flex;}
+
+/* TOPNAV */
+.topnav{background:#fff;border-bottom:1.5px solid #c0c0c0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;position:sticky;top:0;z-index:100;}
+.topnav-left{font-size:15px;font-weight:500;color:var(--text);cursor:pointer;}
+.topnav-right{display:flex;align-items:center;gap:2px;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:5px 10px;color:var(--text);font-size:10px;font-family:inherit;border-radius:6px;transition:background .15s;white-space:nowrap;}
+.nav-btn:hover{background:var(--gray-bg);}
+.nav-btn svg{width:20px;height:20px;}
+.nav-email{font-size:13px;color:var(--text);margin-left:12px;padding-left:12px;border-left:1px solid var(--gray-border);}
+.notif-wrap{position:relative;}
+
+/* NOTIFICATION POPUP */
+.notif-popup{position:absolute;right:0;top:54px;width:260px;background:#fff;border:1px solid var(--gray-border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:200;display:none;padding:20px 16px;text-align:center;}
+.notif-popup.show{display:block;}
+.notif-bell{margin-bottom:14px;}
+.notif-bell svg{width:32px;height:32px;color:var(--text);}
+.notif-box{background:#d8d8d8;border-radius:6px;padding:14px 12px;font-size:13px;color:var(--text);line-height:1.5;text-align:left;}
+
+/* PAGE BODY */
+.page-body{flex:1;padding:32px 36px;max-width:920px;margin:0 auto;width:100%;}
+
+/* BUTTONS */
+.btn-primary{background:var(--navy);color:#fff;border:none;padding:10px 28px;border-radius:6px;cursor:pointer;font-size:14px;font-family:inherit;font-weight:500;transition:background .15s;}
+.btn-primary:hover{background:var(--navy-light);}
+.btn-green{background:#fff;color:var(--text);border:1.5px solid var(--green-border);padding:10px 22px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s;line-height:1.4;text-align:center;}
+.btn-green:hover{background:var(--green-light);}
+
+/* FORM */
+.underline-field{margin-bottom:28px;}
+.underline-field label{font-size:15px;font-weight:500;display:block;padding-bottom:10px;border-bottom:1px solid var(--text);}
+.underline-field input{width:100%;border:none;border-bottom:1px solid var(--text);outline:none;font-size:15px;font-family:inherit;padding:6px 0;background:transparent;margin-top:2px;}
+.underline-row{display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--text);padding-bottom:10px;margin-bottom:28px;}
+.underline-row span{font-size:15px;font-weight:500;white-space:nowrap;}
+.underline-row input{flex:1;border:none;outline:none;font-size:15px;font-family:inherit;background:transparent;padding:2px 0;}
+
+/* EDIT PROFILE */
+.field-row{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--gray-border);gap:12px;}
+.field-label{width:200px;font-size:14px;color:var(--text-secondary);}
+.field-value{flex:1;font-size:14px;color:var(--text);}
+.icon-btn{background:none;border:none;cursor:pointer;padding:4px;color:var(--text-secondary);border-radius:4px;}
+.icon-btn:hover{color:var(--accent);}
+.icon-btn svg{width:18px;height:18px;}
+.icon-btn.del:hover{color:var(--red);}
+
+/* PROMPTS */
+.prompt-row{display:flex;align-items:center;padding:13px 0;border-bottom:1px solid var(--gray-border);gap:10px;}
+.prompt-text{flex:1;font-size:14px;}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.kanban-col{background:#f8f9fb;border:1px solid var(--gray-border);border-radius:8px;padding:14px;min-height:280px;}
+.kanban-col-title{font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.student-card{background:var(--gray-card);border-radius:6px;padding:11px;margin-bottom:10px;}
+.student-name{font-weight:600;font-size:13px;margin-bottom:2px;}
+.student-info{font-size:12px;color:var(--text-secondary);margin-bottom:8px;}
+.view-btn{width:100%;background:#fff;border:1px solid var(--gray-border);border-radius:4px;padding:5px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--navy);transition:background .15s;}
+.view-btn:hover{background:var(--accent-light);}
+
+/* FEEDBACK */
+.feedback-card{background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:22px;}
+.fb-row{font-size:14px;margin-bottom:10px;}
+.fb-row b{font-weight:600;}
+.fb-link{color:var(--accent);text-decoration:underline;cursor:pointer;}
+.form-textarea{width:100%;border:1px solid var(--gray-border);border-radius:6px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none;resize:vertical;min-height:120px;}
+.form-textarea:focus{border-color:var(--accent);}
+.word-count{font-size:11px;color:var(--text-secondary);margin-top:5px;}
+.decision-row{display:flex;justify-content:flex-end;gap:20px;margin-top:12px;}
+.accept-btn,.deny-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-family:inherit;}
+.accept-btn{color:var(--green);}
+.deny-btn{color:var(--red);}
+.accept-btn svg,.deny-btn svg{width:28px;height:28px;}
+
+/* CONFIRM */
+.confirm-card{background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:24px;margin-bottom:24px;}
+.confirm-row{font-size:14px;margin-bottom:12px;}
+.confirm-row b{font-weight:600;}
+.label-accept{color:var(--green);font-weight:700;}
+.label-deny{color:var(--red);font-weight:700;}
+
+/* MESSAGING */
+.msg-layout{display:grid;grid-template-columns:200px 1fr;height:calc(100vh - 56px);background:#fff;}
+.msg-sidebar{border-right:1.5px solid #c0c0c0;overflow-y:auto;}
+.contact-item{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--gray-border);}
+.contact-item:hover,.contact-item.active{background:#f0f0f0;}
+.contact-avatar{width:36px;height:36px;border-radius:50%;background:#ccc;flex-shrink:0;}
+.contact-name-text{font-size:13px;}
+.msg-main{display:flex;flex-direction:column;}
+.msg-chat-header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1.5px solid #c0c0c0;}
+.chat-avatar{width:46px;height:46px;border-radius:50%;background:#ccc;flex-shrink:0;}
+.chat-name{font-size:15px;font-weight:500;}
+.msg-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
+.bubble{max-width:75%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.5;}
+.bubble.in{background:#f0f2f5;align-self:flex-start;}
+.bubble.out{background:var(--navy);color:#fff;align-self:flex-end;}
+.btime{font-size:10px;color:var(--text-secondary);margin-top:2px;}
+.msg-input-row{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#e8e8e8;}
+.msg-input-row input{flex:1;border:none;outline:none;background:transparent;font-size:14px;font-family:inherit;}
+.send-btn{background:none;border:none;cursor:pointer;color:#555;padding:4px;}
+.send-btn:hover{color:var(--navy);}
+.send-btn svg{width:22px;height:22px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#fff;border-radius:8px;padding:24px;width:380px;}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:14px;}
+.modal-input{width:100%;border:1px solid var(--gray-border);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none;}
+.modal-input:focus{border-color:var(--accent);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;}
+.btn-sm{padding:7px 18px;border-radius:6px;font-size:13px;font-family:inherit;cursor:pointer;font-weight:500;}
+.btn-cancel{background:#fff;border:1px solid var(--gray-border);color:var(--text);}
+.btn-save{background:var(--navy);color:#fff;border:none;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.ai-gen-btn{display:inline-flex;align-items:center;gap:6px;background:var(--gray-bg);border:1px solid var(--gray-border);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;color:var(--navy);}
+.ai-gen-btn:hover{background:#e2e7ee;}
+.warning-red{color:var(--red);font-weight:600;font-size:13px;margin:16px 0 20px;}
+
+/* ── STUDENT PIPELINE ── */
+.prog-bar-wrap{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--gray-border);padding:10px 20px 14px;z-index:50;}
+.prog-bar-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin-bottom:6px;}
+.prog-bar-track{height:4px;background:#d8d8d8;border-radius:2px;position:relative;}
+.prog-bar-fill{height:4px;background:var(--accent);border-radius:2px;transition:width .4s;}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:80px;}
+.dash-card{background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:16px;min-height:100px;cursor:pointer;transition:box-shadow .15s;}
+.dash-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.dash-card-label{font-size:13px;font-weight:500;}
+.dash-card-label.next{color:var(--accent);}
+.dash-card-label.done{color:var(--green);}
+.dash-card-label.locked{color:var(--text-secondary);}
+
+.s-field-row{display:flex;align-items:center;padding:13px 0;border-bottom:1px solid var(--gray-border);gap:10px;}
+.s-field-label{font-size:14px;color:var(--text-secondary);min-width:140px;}
+.s-field-value{flex:1;font-size:14px;color:var(--text);}
+.s-field-input{flex:1;border:none;border-bottom:1px solid var(--gray-border);outline:none;font-size:14px;font-family:inherit;padding:2px 0;background:transparent;}
+.s-dropdown{flex:1;border:none;border-bottom:1px solid var(--gray-border);outline:none;font-size:14px;font-family:inherit;padding:2px 0;background:transparent;cursor:pointer;}
+
+.lab-card{background:#fff;border:1px solid var(--gray-border);border-radius:6px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:background .15s;}
+.lab-card:hover,.lab-card.selected{background:#b8f0c8;}
+.lab-field-row{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-border);}
+.lab-field-row:last-child{border-bottom:none;}
+.lab-field-label{font-size:13px;color:var(--text-secondary);min-width:90px;}
+.lab-field-val{flex:1;font-size:13px;color:var(--text);}
+
+.upload-btn{background:var(--gray-card);border:1px solid var(--gray-border);border-radius:6px;padding:10px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--text-secondary);width:100%;transition:background .15s;}
+.upload-btn:hover{background:#d0d0d0;}
+
+.decision-card{background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:24px;margin-bottom:20px;font-size:14px;color:var(--text);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+  HOME PAGE
+════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="topnav">
+    <div class="topnav-left" onclick="go('page-home')">Homepage</div>
+    <div style="font-size:13px;color:var(--text-secondary);" id="home-status">Not logged in</div>
+  </div>
+  <div class="page-body" style="padding-top:48px;">
+    <div style="display:flex;align-items:center;gap:24px;margin-bottom:44px;flex-wrap:wrap;">
+      <div style="font-size:42px;font-weight:700;color:var(--text);">Welcome to</div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <svg width="78" height="78" viewBox="0 0 78 78" fill="none">
+          <circle cx="39" cy="39" r="36" fill="#fff" stroke="#1a4a8a" stroke-width="2.5"/>
+          <circle cx="39" cy="39" r="30" fill="none" stroke="#1a4a8a" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+          <circle cx="39" cy="26" r="5.5" fill="#1a4a8a"/>
+          <circle cx="24" cy="48" r="5.5" fill="#1a4a8a"/>
+          <circle cx="54" cy="48" r="5.5" fill="#1a4a8a"/>
+          <line x1="39" y1="26" x2="24" y2="48" stroke="#3a7bd5" stroke-width="1.5"/>
+          <line x1="39" y1="26" x2="54" y2="48" stroke="#3a7bd5" stroke-width="1.5"/>
+          <line x1="24" y1="48" x2="54" y2="48" stroke="#3a7bd5" stroke-width="1.5"/>
+          <circle cx="39" cy="39" r="3.5" fill="#3a7bd5"/>
+          <path d="M22 62 Q28 57 34 61 Q39 64 44 61 Q50 57 56 62" stroke="#1a4a8a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div style="font-size:28px;font-weight:400;line-height:1.1;">Research</div>
+          <div style="font-size:24px;font-weight:700;color:#1a4a8a;letter-spacing:2.5px;line-height:1.1;">CUSTODIAN</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:7px;line-height:1.6;">Connecting University Students to Opportunities<br>Doing Interdisciplinary and Niche Research</div>
+          <div style="display:flex;gap:12px;margin-top:10px;align-items:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a7bd5" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a7bd5" stroke-width="1.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a7bd5" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:15px;line-height:3;">
+      <div>If you're new, see our <span style="color:var(--accent);text-decoration:underline;cursor:pointer;font-weight:500;">tutorial video</span></div>
+      <div><span style="color:var(--accent);text-decoration:underline;cursor:pointer;font-weight:500;" onclick="go('page-create-account')">Create an account</span> to get started</div>
+      <div><span style="color:var(--accent);text-decoration:underline;cursor:pointer;font-weight:500;" onclick="go('page-choose-login')">Login</span> if you already have an account</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  CREATE ACCOUNT — ROLE SELECT
+════════════════════════════════════════ -->
+<div class="page" id="page-create-account">
+  <div class="topnav">
+    <div class="topnav-left" onclick="go('page-home')">Homepage</div>
+    <div style="font-size:13px;color:var(--text-secondary);">Not logged in</div>
+  </div>
+  <div class="page-body" style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);">
+    <div style="display:flex;gap:60px;flex-wrap:wrap;justify-content:center;">
+      <button onclick="go('page-student-login')" style="width:160px;height:90px;border:2px solid var(--green-border);border-radius:6px;background:#fff;cursor:pointer;font-size:16px;font-family:inherit;color:var(--text);line-height:1.5;transition:background .15s;" onmouseover="this.style.background='var(--green-light)'" onmouseout="this.style.background='#fff'">I am a<br>student</button>
+      <button onclick="go('page-login')" style="width:160px;height:90px;border:2px solid var(--green-border);border-radius:6px;background:#fff;cursor:pointer;font-size:16px;font-family:inherit;color:var(--text);line-height:1.5;transition:background .15s;" onmouseover="this.style.background='var(--green-light)'" onmouseout="this.style.background='#fff'">I am a<br>research lab</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  LOGIN / CREATE FORM
+════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="topnav">
+    <div class="topnav-left" onclick="go('page-home')">Homepage</div>
+    <div style="font-size:13px;color:var(--text-secondary);">Not logged in</div>
+  </div>
+  <div class="page-body" style="max-width:680px;padding-top:52px;">
+    <div class="underline-row"><span>Name:</span><input id="login-name" autocomplete="off"/></div>
+    <div class="underline-row"><span>Institutional email address:</span><input id="login-email" autocomplete="off"/></div>
+    <div class="underline-row"><span>Password:</span><input id="login-pw" type="password"/></div>
+    <div style="margin-top:36px;text-align:center;">
+      <button class="btn-primary" style="padding:10px 52px;" onclick="doLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  EDIT LAB PROFILE
+════════════════════════════════════════ -->
+<div class="page" id="page-edit-profile">
+  <div class="topnav">
+    <div class="topnav-left">Edit Lab Profile</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-btn" onclick="go('page-edit-profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        Edit Lab Profile
+      </button>
+      <button class="nav-btn" onclick="go('page-messaging')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Messaging
+      </button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          Notifications
+        </button>
+        <div class="notif-popup" id="np-profile">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="nav-email-1">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div style="background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:20px 24px;">
+      <div class="field-row">
+        <div class="field-label">Lab Name:</div>
+        <div class="field-value" id="fv-lab-name">Neural Dynamics Lab</div>
+        <button class="icon-btn" onclick="openModal('Lab Name','fv-lab-name')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+      </div>
+      <div class="field-row">
+        <div class="field-label">Basic Information:</div>
+        <div class="field-value" id="fv-basic-info">Researching neural signal processing and brain-computer interfaces.</div>
+        <button class="icon-btn" onclick="openModal('Basic Information','fv-basic-info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+      </div>
+      <div class="field-row">
+        <div class="field-label">Lab Manager:</div>
+        <div class="field-value" id="fv-manager">Dr. Sarah Chen</div>
+        <button class="icon-btn" onclick="openModal('Lab Manager','fv-manager')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+      </div>
+      <div class="field-row" style="border-bottom:none;">
+        <div class="field-label">Lab Contact Information:</div>
+        <div class="field-value" id="fv-contact">neuraldynamics@uw.edu</div>
+        <button class="icon-btn" onclick="openModal('Lab Contact Information','fv-contact')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:32px;">
+      <button class="btn-green" onclick="go('page-prompts-list')">Edit Pre-Req<br>Project Prompts</button>
+      <button class="btn-green" onclick="showToast('Profile saved!');go('page-dashboard')">Save Changes &amp; Return<br>to Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  PROMPTS LIST
+════════════════════════════════════════ -->
+<div class="page" id="page-prompts-list">
+  <div class="topnav">
+    <div class="topnav-left">Edit Pre-Req Project Prompts</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-edit-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>Edit Lab Profile</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-prompts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-prompts">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="nav-email-2">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div style="background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:20px 24px;">
+      <div id="prompts-list"></div>
+      <div class="warning-red">Student projects already in development will NOT be impacted by prompt changes.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <button style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--text-secondary);" onclick="go('page-edit-profile')">←</button>
+        <button class="btn-green" onclick="openNewPrompt()">Add a New Prompt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  EDIT SINGLE PROMPT
+════════════════════════════════════════ -->
+<div class="page" id="page-edit-prompt">
+  <div class="topnav">
+    <div class="topnav-left">Edit Project Prompts</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-edit-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>Edit Lab Profile</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-ep')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-ep">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="nav-email-3">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div style="background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:22px;">
+      <div style="font-size:14px;color:var(--text-secondary);margin-bottom:14px;">Select Project Specifications</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Lab Project Prompt:</div>
+      <textarea class="form-textarea" id="prompt-textarea" placeholder="What specific task should applicants complete?"></textarea>
+      <div style="margin-top:16px;">
+        <div style="font-size:13px;font-weight:500;margin-bottom:8px;">AI Tool Prompt Generator:</div>
+        <button class="ai-gen-btn" onclick="generateAIPrompt()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Tool Generate Prompt
+        </button>
+        <div id="ai-status" style="font-size:12px;color:var(--text-secondary);margin-top:6px;display:none;">Generating...</div>
+      </div>
+    </div>
+    <div style="margin-top:28px;text-align:center;">
+      <button class="btn-green" style="padding:11px 40px;" onclick="savePrompt()">Finish &amp; Manage Applications</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  DASHBOARD — MANAGE APPLICATIONS
+════════════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="topnav">
+    <div class="topnav-left">Manage Applications</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-edit-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>Edit Lab Profile</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-dash">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You've been matched with John Doe. Check messages to continue.</div>
+        </div>
+      </div>
+      <div class="nav-email" id="nav-email-4">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body" style="max-width:1100px;">
+    <div class="kanban" id="kanban"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  PROVIDE FEEDBACK
+════════════════════════════════════════ -->
+<div class="page" id="page-feedback">
+  <div class="topnav">
+    <div class="topnav-left">Provide Feedback</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-edit-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>Edit Lab Profile</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-fb')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-fb">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You've received a message from John Doe.</div>
+        </div>
+      </div>
+      <div class="nav-email" id="nav-email-5">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="feedback-card">
+      <div class="fb-row">Applicant Name: <b id="fb-name">Jiawen Zhu</b></div>
+      <div class="fb-row">Collaborator Name(s) (if any): <b id="fb-collab">Yumeng Ma</b></div>
+      <div class="fb-row" style="margin-top:10px;">Project Files: <span class="fb-link">MyProject.pdf</span></div>
+      <hr style="border:none;border-top:1px solid var(--gray-border);margin:14px 0;">
+      <div class="fb-row">Feedback:</div>
+      <textarea class="form-textarea" id="fb-text" placeholder="Begin typing here... A minimum of 100 words are required to issue a decision." oninput="updateWC()"></textarea>
+      <div class="word-count" id="wc-label">0 / 100 words minimum</div>
+      <div class="decision-row">
+        <button class="accept-btn" onclick="issueDecision('accept')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Accept
+        </button>
+        <button class="deny-btn" onclick="issueDecision('deny')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>Deny
+        </button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;">
+      <button class="btn-green" onclick="showToast('Draft saved.');go('page-dashboard')">Save Draft<br>&amp; Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  CONFIRM DECISION
+════════════════════════════════════════ -->
+<div class="page" id="page-confirm">
+  <div class="topnav">
+    <div class="topnav-left">Confirm Decision</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-edit-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>Edit Lab Profile</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-confirm')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-confirm">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="nav-email-6">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="confirm-card">
+      <div class="confirm-row">Applicant: <b id="cd-name">Jiawen Zhu</b></div>
+      <div class="confirm-row" style="margin-top:10px;">Decision: <span id="cd-decision" class="label-accept">ACCEPTANCE</span></div>
+      <div class="confirm-row" style="margin-top:10px;">Feedback: <span id="cd-feedback" style="font-style:italic;">"Your project is really cool, and we would love to have you in our lab!"</span></div>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn-green" style="padding:11px 32px;" onclick="confirmAndReturn()">Confirm Decision<br>&amp; Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  MESSAGING
+════════════════════════════════════════ -->
+<div class="page" id="page-messaging">
+  <div class="topnav">
+    <div class="topnav-left">Messages</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-msg')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-msg">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You've received a message from John Doe.</div>
+        </div>
+      </div>
+      <div class="nav-email" id="nav-email-7">Email / Username</div>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;overflow:hidden;">
+    <div class="msg-layout" style="flex:1;">
+      <div class="msg-sidebar">
+        <div class="contact-item active" id="ci-0" onclick="selectContact(0)">
+          <div class="contact-avatar"></div>
+          <div class="contact-name-text">John Doe</div>
+        </div>
+        <div class="contact-item" id="ci-1" onclick="selectContact(1)">
+          <div class="contact-avatar"></div>
+          <div class="contact-name-text">Jiawen Zhu</div>
+        </div>
+        <div class="contact-item" id="ci-2" onclick="selectContact(2)">
+          <div class="contact-avatar"></div>
+          <div class="contact-name-text">Amy Zhang</div>
+        </div>
+      </div>
+      <div class="msg-main">
+        <div class="msg-chat-header">
+          <div class="chat-avatar"></div>
+          <div>
+            <div class="chat-name" id="chat-name">John Doe</div>
+            <div style="height:1px;background:var(--gray-border);margin-top:5px;width:180px;"></div>
+          </div>
+        </div>
+        <div class="msg-body" id="msg-body"></div>
+        <div class="msg-input-row">
+          <input id="msg-input" type="text" placeholder="" onkeydown="if(event.key==='Enter')sendMsg()"/>
+          <button class="send-btn" onclick="sendMsg()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ CHOOSE LOGIN ROLE ═══ -->
+<div class="page" id="page-choose-login">
+  <div class="topnav">
+    <div class="topnav-left" onclick="go('page-home')">Homepage</div>
+    <div style="font-size:13px;color:var(--text-secondary);">Not logged in</div>
+  </div>
+  <div class="page-body" style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);">
+    <div style="display:flex;gap:60px;flex-wrap:wrap;justify-content:center;">
+      <button onclick="go('page-student-login')" style="width:160px;height:90px;border:2px solid var(--green-border);border-radius:6px;background:#fff;cursor:pointer;font-size:16px;font-family:inherit;color:var(--text);line-height:1.5;transition:background .15s;" onmouseover="this.style.background='var(--green-light)'" onmouseout="this.style.background='#fff'">I am a<br>student</button>
+      <button onclick="go('page-login')" style="width:160px;height:90px;border:2px solid var(--green-border);border-radius:6px;background:#fff;cursor:pointer;font-size:16px;font-family:inherit;color:var(--text);line-height:1.5;transition:background .15s;" onmouseover="this.style.background='var(--green-light)'" onmouseout="this.style.background='#fff'">I am a<br>research lab</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT LOGIN ═══ -->
+<div class="page" id="page-student-login">
+  <div class="topnav">
+    <div class="topnav-left" onclick="go('page-home')">Homepage</div>
+    <div style="font-size:13px;color:var(--text-secondary);">Not logged in</div>
+  </div>
+  <div class="page-body" style="max-width:680px;padding-top:52px;">
+    <div class="underline-row"><span>Name:</span><input id="s-login-name" autocomplete="off"/></div>
+    <div class="underline-row"><span>Institutional email address:</span><input id="s-login-email" autocomplete="off"/></div>
+    <div class="underline-row"><span>Password:</span><input id="s-login-pw" type="password"/></div>
+    <div style="margin-top:36px;text-align:center;">
+      <button class="btn-primary" style="padding:10px 52px;" onclick="doStudentLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT DASHBOARD ═══ -->
+<div class="page" id="page-student-dashboard">
+  <div class="topnav">
+    <div class="topnav-left">Student Dashboard</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-student-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-sdash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-sdash">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="s-nav-email-1">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="dash-grid" id="s-dash-grid"></div>
+  </div>
+</div>
+
+<!-- ═══ CREATE STUDENT PROFILE ═══ -->
+<div class="page" id="page-student-profile">
+  <div class="topnav">
+    <div class="topnav-left">Create Student Profile</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-student-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-sprofile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-sprofile">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="s-nav-email-2">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body" style="padding-bottom:80px;">
+    <div style="background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
+      <div class="s-field-row">
+        <div class="s-field-label">Name:</div>
+        <input class="s-field-input" id="sp-name" placeholder=""/>
+        <button class="icon-btn" onclick="document.getElementById('sp-name').focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+      </div>
+      <div class="s-field-row">
+        <div class="s-field-label">Degree/ Major:</div>
+        <input class="s-field-input" id="sp-major" placeholder=""/>
+        <button class="icon-btn" onclick="document.getElementById('sp-major').focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+      </div>
+      <div class="s-field-row" style="border-bottom:none;">
+        <div class="s-field-label">Research Interests:</div>
+        <select class="s-dropdown" id="sp-interests">
+          <option value="">Select...</option>
+          <option>Neuroscience</option>
+          <option>Machine Learning</option>
+          <option>Climate Science</option>
+          <option>Genomics</option>
+          <option>Quantum Computing</option>
+          <option>Social Policy</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn-green" style="padding:11px 28px;" onclick="saveStudentProfile()">Save Changes</button>
+    </div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-bar-labels"><span>Create Profile</span><span>Select Lab</span><span>Application</span><span>Decision</span></div>
+    <div class="prog-bar-track"><div class="prog-bar-fill" style="width:10%;"></div></div>
+  </div>
+</div>
+
+<!-- ═══ SELECT LAB ═══ -->
+<div class="page" id="page-select-lab">
+  <div class="topnav">
+    <div class="topnav-left">Select Lab</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-student-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-slab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-slab">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="s-nav-email-3">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body" style="padding-bottom:80px;">
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Tooltip: Hover and select a lab to get started ✦</div>
+    <div id="lab-list"></div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-bar-labels"><span>Create Profile</span><span>Select Lab</span><span>Application</span><span>Decision</span></div>
+    <div class="prog-bar-track"><div class="prog-bar-fill" style="width:36%;"></div></div>
+  </div>
+</div>
+
+<!-- ═══ CONFIRM LAB SELECTION ═══ -->
+<div class="page" id="page-confirm-lab">
+  <div class="topnav">
+    <div class="topnav-left">Confirm Lab Selection</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-student-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-confirmlab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-confirmlab">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="s-nav-email-4">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body" style="padding-bottom:80px;">
+    <div style="background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:22px;">
+      <div style="color:var(--red);font-weight:600;font-size:13px;margin-bottom:18px;">You cannot change your lab selection once you begin a project!</div>
+      <div class="s-field-row"><div class="s-field-label">Lab Name:</div><div class="s-field-value" id="cl-lab-name">Lorem Ipsum Lab</div></div>
+      <div class="s-field-row" style="border-bottom:none;margin-bottom:16px;"><div class="s-field-label">Lab Information:</div><div class="s-field-value" id="cl-lab-info">This lab is about blah blah blah</div></div>
+      <div style="font-size:14px;font-weight:500;margin-bottom:10px;">Select which prompt:</div>
+      <div id="cl-prompts" style="margin-bottom:20px;"></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <button class="btn-green" style="padding:10px 20px;" onclick="confirmLabSelection('individual')">Start individual<br>project</button>
+        <button class="btn-green" style="padding:10px 20px;" onclick="confirmLabSelection('partner')">Start partner<br>project</button>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <button style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-secondary);" onclick="go('page-select-lab')">←</button>
+    </div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-bar-labels"><span>Create Profile</span><span>Select Lab</span><span>Application</span><span>Decision</span></div>
+    <div class="prog-bar-track"><div class="prog-bar-fill" style="width:36%;"></div></div>
+  </div>
+</div>
+
+<!-- ═══ AWAIT GROUP FORMATION ═══ -->
+<div class="page" id="page-await-group">
+  <div class="topnav">
+    <div class="topnav-left">Await Group Formation</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-student-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-await')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-await">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You've been matched with John Doe. Check messages to continue.</div>
+        </div>
+      </div>
+      <div class="nav-email" id="s-nav-email-5">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body" style="padding-bottom:80px;display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100vh - 56px - 60px);">
+    <div>
+      <p style="font-size:14px;line-height:1.7;margin-bottom:16px;">Check your notifications tab for when you get matched and can start to ideate on a project.</p>
+      <p style="font-size:14px;line-height:1.7;">Your messages tab will be where you can communicate with your respective partner for the project.</p>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button style="background:none;border:1px solid var(--gray-border);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;" onclick="go('page-apply')">→</button>
+    </div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-bar-labels"><span>Create Profile</span><span>Select Lab</span><span>Application</span><span>Decision</span></div>
+    <div class="prog-bar-track"><div class="prog-bar-fill" style="width:62%;"></div></div>
+  </div>
+</div>
+
+<!-- ═══ APPLY TO LAB ═══ -->
+<div class="page" id="page-apply">
+  <div class="topnav">
+    <div class="topnav-left">Apply to Lab</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-student-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-apply')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-apply">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You've been matched with John Doe. Check messages to continue.</div>
+        </div>
+      </div>
+      <div class="nav-email" id="s-nav-email-6">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body" style="padding-bottom:80px;">
+    <div style="background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:22px;">
+      <div class="s-field-row">
+        <div class="s-field-label">Group Contact Information:</div>
+        <input class="s-field-input" id="app-contact" placeholder=""/>
+        <button class="icon-btn" onclick="document.getElementById('app-contact').focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+      </div>
+      <div class="s-field-row">
+        <div class="s-field-label">Lab Prompt Topic:</div>
+        <input class="s-field-input" id="app-prompt" placeholder=""/>
+      </div>
+      <div class="s-field-row" style="border-bottom:none;margin-bottom:20px;">
+        <div class="s-field-label">Add Description/Abstract:</div>
+        <textarea style="flex:1;border:none;border-bottom:1px solid var(--gray-border);outline:none;font-size:14px;font-family:inherit;resize:none;background:transparent;min-height:50px;" id="app-abstract"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;">
+        <div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Upload Project:</div>
+          <button class="upload-btn" id="up-project" onclick="simulateUpload('up-project','project')">+</button>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Upload Resume:</div>
+          <button class="upload-btn" id="up-resume" onclick="simulateUpload('up-resume','resume')">+</button>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Upload Cover Letter:</div>
+          <button class="upload-btn" id="up-cover" onclick="simulateUpload('up-cover','cover')">+</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn-green" style="padding:10px 28px;" onclick="submitApplication()">Submit Project</button>
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <button style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-secondary);" onclick="go('page-await-group')">←</button>
+    </div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-bar-labels"><span>Create Profile</span><span>Select Lab</span><span>Application</span><span>Decision</span></div>
+    <div class="prog-bar-track"><div class="prog-bar-fill" style="width:62%;"></div></div>
+  </div>
+</div>
+
+<!-- ═══ VIEW DECISION ═══ -->
+<div class="page" id="page-view-decision">
+  <div class="topnav">
+    <div class="topnav-left">View Decision</div>
+    <div class="topnav-right">
+      <button class="nav-btn" onclick="go('page-student-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="go('page-messaging')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messaging</button>
+      <div class="notif-wrap">
+        <button class="nav-btn" onclick="toggleNotif('np-decision')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>Notifications</button>
+        <div class="notif-popup" id="np-decision">
+          <div class="notif-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+          <div class="notif-box">You have no current notifications</div>
+        </div>
+      </div>
+      <div class="nav-email" id="s-nav-email-7">Email / Username</div>
+    </div>
+  </div>
+  <div class="page-body" style="padding-bottom:80px;">
+    <div class="decision-card" id="decision-card">Awaiting Decision</div>
+    <div id="decision-feedback-btn" style="display:none;margin-top:14px;">
+      <button class="btn-green" style="padding:9px 24px;" onclick="showToast('Feedback loaded!')">View Feedback</button>
+    </div>
+    <div style="margin-top:16px;">
+      <button style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-secondary);" onclick="go('page-apply')">←</button>
+    </div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-bar-labels"><span>Create Profile</span><span>Select Lab</span><span>Application</span><span>Decision</span></div>
+    <div class="prog-bar-track"><div class="prog-bar-fill" style="width:100%;"></div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">Edit</div>
+    <input class="modal-input" id="modal-input"/>
+    <div class="modal-actions">
+      <button class="btn-sm btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-sm btn-save" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  email: '',
+  name: '',
+  pendingDecision: null,
+  pendingApplicant: '',
+  pendingFeedback: '',
+  editingFieldId: null,
+  editingPromptIdx: null,
+  prompts: [
+    'Design a chocolate chip cookie development tool ...',
+    'Make a tool that represents salary cap budgeting ...',
+    'Explore supervised learning for Brain-Computer Interfaces ...',
+    "Create a writing tool powered by AI that's actually good ..."
+  ],
+  kanban: {
+    unreviewed: [{name:'Jiawen Zhu',school:'UW',major:'Piano Performance',collab:'Yumeng Ma'},{name:'Yumeng Ma',school:'UW',major:'Having Fun',collab:'Jiawen Zhu'}],
+    accepted:   [{name:'Amy Zhang',school:'UW',major:'Food Science',collab:''}],
+    onboarded:  [],
+    denied:     [{name:'Jesse Martinez',school:'UW',major:'Education',collab:''}]
+  }
+};
+
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  closeAllNotifs();
+  if (id === 'page-dashboard') renderKanban();
+  if (id === 'page-prompts-list') renderPrompts();
+}
+
+function doLogin() {
+  const n = document.getElementById('login-name').value.trim();
+  const e = document.getElementById('login-email').value.trim();
+  if (!n || !e) { showToast('Please enter your name and email.'); return; }
+  state.name = n; state.email = e;
+  document.querySelectorAll('[id^="nav-email-"]').forEach(el => el.textContent = e);
+  currentRole = 'lab';
+  go('page-dashboard');
+}
+
+/* ── KANBAN ── */
+function renderKanban() {
+  const cols = [
+    {key:'unreviewed',title:'Not Yet Reviewed'},
+    {key:'accepted',title:'Accepted'},
+    {key:'onboarded',title:'Onboarded'},
+    {key:'denied',title:'Denied'}
+  ];
+  document.getElementById('kanban').innerHTML = cols.map(c => `
+    <div class="kanban-col">
+      <div class="kanban-col-title">${c.title}</div>
+      ${state.kanban[c.key].map(s => `
+        <div class="student-card">
+          <div class="student-name">${s.name}</div>
+          <div class="student-info">${s.school}</div>
+          <div class="student-info" style="margin-bottom:10px;">${s.major}</div>
+          <button class="view-btn" onclick="viewApp('${s.name}','${s.collab}')">View application</button>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function viewApp(name, collab) {
+  state.pendingApplicant = name;
+  document.getElementById('fb-name').textContent = name;
+  document.getElementById('fb-collab').textContent = collab || 'None';
+  document.getElementById('fb-text').value = '';
+  document.getElementById('wc-label').textContent = '0 / 100 words minimum';
+  document.getElementById('wc-label').style.color = '';
+  go('page-feedback');
+}
+
+/* ── FEEDBACK ── */
+function updateWC() {
+  const txt = document.getElementById('fb-text').value.trim();
+  const w = txt === '' ? 0 : txt.split(/\s+/).length;
+  const el = document.getElementById('wc-label');
+  el.textContent = `${w} / 100 words minimum`;
+  el.style.color = w >= 100 ? 'var(--green)' : '';
+}
+
+function issueDecision(type) {
+  const txt = document.getElementById('fb-text').value.trim();
+  const w = txt === '' ? 0 : txt.split(/\s+/).length;
+  if (w < 100) { showToast('Please write at least 100 words before issuing a decision.'); return; }
+  state.pendingDecision = type;
+  state.pendingFeedback = txt;
+  document.getElementById('cd-name').textContent = state.pendingApplicant;
+  const dl = document.getElementById('cd-decision');
+  if (type === 'accept') { dl.textContent = 'ACCEPTANCE'; dl.className = 'label-accept'; }
+  else { dl.textContent = 'DENIAL'; dl.className = 'label-deny'; }
+  const preview = txt.length > 120 ? txt.slice(0,120) + '…' : txt;
+  document.getElementById('cd-feedback').textContent = `"${preview}"`;
+  go('page-confirm');
+}
+
+function confirmAndReturn() {
+  const name = state.pendingApplicant;
+  ['unreviewed','accepted','onboarded','denied'].forEach(k => {
+    state.kanban[k] = state.kanban[k].filter(s => s.name !== name);
+  });
+  if (state.pendingDecision === 'accept') state.kanban.accepted.push({name,school:'UW',major:'—',collab:''});
+  else state.kanban.denied.push({name,school:'UW',major:'—',collab:''});
+  showToast(`Decision confirmed for ${name}.`);
+  go('page-dashboard');
+}
+
+/* ── PROMPTS ── */
+function renderPrompts() {
+  document.getElementById('prompts-list').innerHTML = state.prompts.map((p,i) => `
+    <div class="prompt-row">
+      <div class="prompt-text">Prompt #${i+1}: ${p}</div>
+      <button class="icon-btn del" onclick="deletePrompt(${i})" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+      <button class="icon-btn" onclick="editPrompt(${i})" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+    </div>`).join('');
+}
+
+function deletePrompt(i) { state.prompts.splice(i,1); renderPrompts(); showToast('Prompt deleted.'); }
+
+function editPrompt(i) {
+  state.editingPromptIdx = i;
+  document.getElementById('prompt-textarea').value = state.prompts[i];
+  go('page-edit-prompt');
+}
+
+function openNewPrompt() {
+  state.editingPromptIdx = null;
+  document.getElementById('prompt-textarea').value = '';
+  go('page-edit-prompt');
+}
+
+function savePrompt() {
+  const txt = document.getElementById('prompt-textarea').value.trim();
+  if (!txt) { showToast('Please enter a prompt.'); return; }
+  const display = txt.length > 60 ? txt.slice(0,60) + ' ...' : txt;
+  if (state.editingPromptIdx !== null) state.prompts[state.editingPromptIdx] = display;
+  else state.prompts.push(display);
+  state.editingPromptIdx = null;
+  showToast('Prompt saved!');
+  go('page-dashboard');
+}
+
+const aiSuggestions = [
+  'Build a real-time EEG signal classifier using Python and scikit-learn to detect motor imagery events.',
+  'Design a closed-loop neurofeedback application that adapts stimulation based on recorded brain activity.',
+  'Develop a multi-channel neural data visualization dashboard using D3.js and WebSocket streaming.',
+  'Create a deep-learning pipeline for spike sorting and neuron identification in multi-electrode array data.'
+];
+function generateAIPrompt() {
+  const s = document.getElementById('ai-status');
+  s.style.display = 'block'; s.textContent = 'Generating...';
+  setTimeout(() => {
+    document.getElementById('prompt-textarea').value = aiSuggestions[Math.floor(Math.random()*aiSuggestions.length)];
+    s.textContent = '✓ Prompt generated!';
+    setTimeout(() => { s.style.display = 'none'; }, 2000);
+  }, 1200);
+}
+
+/* ── EDIT FIELD MODAL ── */
+function openModal(label, fieldId) {
+  state.editingFieldId = fieldId;
+  document.getElementById('modal-title').textContent = `Edit ${label}`;
+  document.getElementById('modal-input').value = document.getElementById(fieldId).textContent;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); state.editingFieldId = null; }
+function saveModal() {
+  if (state.editingFieldId) document.getElementById(state.editingFieldId).textContent = document.getElementById('modal-input').value;
+  closeModal(); showToast('Saved.');
+}
+
+/* ── MESSAGING ── */
+const contacts = ['John Doe','Jiawen Zhu','Amy Zhang'];
+let activeContact = 0;
+
+function selectContact(i) {
+  document.querySelectorAll('.contact-item').forEach(c => c.classList.remove('active'));
+  document.getElementById('ci-'+i).classList.add('active');
+  activeContact = i;
+  document.getElementById('chat-name').textContent = contacts[i];
+  document.getElementById('msg-body').innerHTML = '';
+}
+
+function sendMsg() {
+  const input = document.getElementById('msg-input');
+  const txt = input.value.trim();
+  if (!txt) return;
+  const body = document.getElementById('msg-body');
+  const time = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const m = document.createElement('div');
+  m.innerHTML = `<div class="bubble out">${txt}</div><div class="btime" style="text-align:right;padding-right:4px;">${time}</div>`;
+  body.appendChild(m);
+  body.scrollTop = body.scrollHeight;
+  input.value = '';
+  setTimeout(() => {
+    const replies = ['Sounds great!','Got it, thanks!','Looking forward to it.','I appreciate the update!'];
+    const r = document.createElement('div');
+    r.innerHTML = `<div class="bubble in">${replies[Math.floor(Math.random()*replies.length)]}</div><div class="btime" style="padding-left:4px;">${time}</div>`;
+    body.appendChild(r);
+    body.scrollTop = body.scrollHeight;
+  }, 900);
+}
+
+/* ── NOTIFICATIONS ── */
+function toggleNotif(id) {
+  const el = document.getElementById(id);
+  const open = el.classList.contains('show');
+  closeAllNotifs();
+  if (!open) el.classList.add('show');
+}
+function closeAllNotifs() { document.querySelectorAll('.notif-popup').forEach(p => p.classList.remove('show')); }
+document.addEventListener('click', e => { if (!e.target.closest('.notif-wrap')) closeAllNotifs(); });
+
+/* ── TOAST ── */
+let toastT;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+renderKanban();
+renderPrompts();
+
+/* ══════════════════════════════════
+   STUDENT PIPELINE
+══════════════════════════════════ */
+const sState = {
+  step: 0, // 0=profile, 1=selectlab, 2=applytolab, 3=decision
+  profileDone: false,
+  labSelected: null,
+  applicationDone: false,
+  decisionReceived: false,
+  projectType: 'individual'
+};
+
+const labs = [
+  { name:'Neural Dynamics Lab', info:'Researching neural signal processing and brain-computer interfaces.', prompts:['Design a BCI for motor rehabilitation','Analyze EEG signal classification','Build a neural data visualization tool'] },
+  { name:'Climate Futures Lab', info:'Modeling long-term climate outcomes using ML and satellite data.', prompts:['Predict sea-level rise in coastal cities','Classify land-use change from satellite imagery','Model carbon sequestration in ecosystems'] },
+  { name:'Genomics & Precision Medicine Lab', info:'Developing tools for personalized medicine using genomic data.', prompts:['Identify biomarkers for early Alzheimer detection','Analyze CRISPR off-target effects','Develop a polygenic risk score pipeline'] },
+  { name:'Quantum Information Lab', info:'Exploring quantum algorithms and error-correction codes.', prompts:["Implement Shor's algorithm simulation",'Benchmark quantum error correction codes','Develop quantum circuit visualization tools'] },
+  { name:'Social Impact & Policy Lab', info:'Using data science to study inequality, education, and public policy.', prompts:['Analyze educational outcome disparities','Model housing affordability trends','Evaluate public health intervention effectiveness'] }
+];
+
+let currentRole = 'lab';
+
+function goHome() {
+  if (currentRole === 'student') {
+    renderStudentDash();
+    go('page-student-dashboard');
+  } else {
+    go('page-dashboard');
+  }
+}
+
+function doStudentLogin() {
+  const n = document.getElementById('s-login-name').value.trim();
+  const e = document.getElementById('s-login-email').value.trim();
+  if (!n || !e) { showToast('Please enter your name and email.'); return; }
+  document.querySelectorAll('[id^="s-nav-email-"]').forEach(el => el.textContent = e);
+  renderStudentDash();
+  currentRole = 'student';
+  go('page-student-dashboard');
+}
+
+function renderStudentDash() {
+  const steps = [
+    { label:'Create Profile', doneLabel:'[Completed] Create Profile', nextLabel:'Next task: Create Profile', lockedLabel:'[Locked] Create Profile', done: sState.profileDone, isNext: !sState.profileDone, target:'page-student-profile' },
+    { label:'Select Lab', doneLabel:'[Completed] Select Lab', nextLabel:'Next task: Select Lab', lockedLabel:'[Locked] Select Lab', done: sState.labSelected!==null, isNext: sState.profileDone && sState.labSelected===null, target:'page-select-lab' },
+    { label:'Apply to Lab', doneLabel:'[Completed] Apply to Lab', nextLabel:'Next task: Apply to Lab', lockedLabel:'[Locked] Apply to Lab', done: sState.applicationDone, isNext: sState.labSelected!==null && !sState.applicationDone, target:'page-await-group' },
+    { label:'Decision', doneLabel:'[Completed] Decision', nextLabel:'Next task: Decision', lockedLabel:'[Locked] Application Decision', done: sState.decisionReceived, isNext: sState.applicationDone && !sState.decisionReceived, target:'page-view-decision' }
+  ];
+  document.getElementById('s-dash-grid').innerHTML = steps.map(s => {
+    let cls, label, clickable = false;
+    if (s.done) { cls='done'; label=s.doneLabel; clickable=true; }
+    else if (s.isNext) { cls='next'; label=s.nextLabel; clickable=true; }
+    else { cls='locked'; label=s.lockedLabel; }
+    return `<div class="dash-card" onclick="${clickable ? "go('"+s.target+"')" : ''}" style="cursor:${clickable?'pointer':'default'}">
+      <div class="dash-card-label ${cls}">${label}</div>
+    </div>`;
+  }).join('');
+}
+
+function saveStudentProfile() {
+  sState.profileDone = true;
+  renderLabList();
+  showToast('Profile saved!');
+  go('page-student-dashboard');
+  renderStudentDash();
+}
+
+function renderLabList() {
+  document.getElementById('lab-list').innerHTML = labs.map((l,i) => `
+    <div class="lab-card" id="lab-card-${i}" onclick="selectLab(${i})">
+      <div class="lab-field-row"><div class="lab-field-label">Lab Name:</div><div class="lab-field-val">${l.name}</div></div>
+      <div class="lab-field-row"><div class="lab-field-label">Description:</div><div class="lab-field-val">${l.info}</div></div>
+    </div>`).join('');
+}
+
+function selectLab(i) {
+  document.querySelectorAll('.lab-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('lab-card-'+i).classList.add('selected');
+  sState.labSelected = i;
+  const lab = labs[i];
+  document.getElementById('cl-lab-name').textContent = lab.name;
+  document.getElementById('cl-lab-info').textContent = lab.info;
+  document.getElementById('cl-prompts').innerHTML = lab.prompts.map((p,j) =>
+    `<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;cursor:pointer;">
+      <input type="checkbox" name="prompt" value="${j}" style="width:14px;height:14px;"> ${p}
+    </label>`).join('');
+  go('page-confirm-lab');
+  renderStudentDash();
+}
+
+function confirmLabSelection(type) {
+  sState.projectType = type;
+  go('page-await-group');
+  renderStudentDash();
+}
+
+function simulateUpload(btnId, type) {
+  const btn = document.getElementById(btnId);
+  btn.textContent = '✓';
+  btn.style.color = 'var(--green)';
+  showToast(type.charAt(0).toUpperCase()+type.slice(1)+' uploaded!');
+}
+
+function submitApplication() {
+  sState.applicationDone = true;
+  // Simulate decision received after brief delay
+  document.getElementById('decision-card').textContent = 'Awaiting Decision';
+  document.getElementById('decision-feedback-btn').style.display = 'none';
+  showToast('Application submitted!');
+  go('page-view-decision');
+  renderStudentDash();
+  // After 2s simulate decision coming in
+  setTimeout(() => {
+    sState.decisionReceived = true;
+    document.getElementById('decision-card').textContent = 'You\'ve been accepted into ' + (sState.labSelected !== null ? labs[sState.labSelected].name : 'Lorem Ipsum Lab');
+    document.getElementById('decision-feedback-btn').style.display = 'block';
+    renderStudentDash();
+  }, 2000);
+}
+
+renderLabList();
+
+</script>
+</body>
+</html>
